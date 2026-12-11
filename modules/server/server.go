@@ -234,11 +234,21 @@ func Start(cfg *config.Config, mode string) {
 		log.Printf("[WS] WS_PATH=%q ignored: path must contain \"ws\" (e.g. /ws, /websocket)", cfg.WSPath)
 	}
 
-	mux.Handle("/api/", apiHandler)
+	mux.Handle(cfg.APIPath, apiHandler)
+	log.Printf("[API] Proxy: %s → %s", cfg.APIPath, cfg.BackendURL)
 
-	staticHandler := buildMiddlewareChain(cfg, dev, rateLimiter, cfManager, true,
-		http.HandlerFunc(serveStatic(cfg.StaticDir, cfg.WSPath)))
-	mux.Handle("/", staticHandler)
+	if !cfg.APIOnly {
+		staticHandler := buildMiddlewareChain(cfg, dev, rateLimiter, cfManager, true,
+			http.HandlerFunc(serveStatic(cfg.StaticDir, cfg.WSPath, cfg.APIPath)))
+		mux.Handle("/", staticHandler)
+		log.Printf("[STATIC] Serving from %s", cfg.StaticDir)
+	} else {
+		// Catch-all: todo lo que no sea /health, API ni WS → 404
+		mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			http.NotFound(w, r)
+		})
+		log.Println("[API-ONLY] Static file serving disabled")
+	}
 
 	if dev {
 		addr := cfg.Host + ":" + cfg.Port
@@ -286,7 +296,7 @@ func buildMiddlewareChain(cfg *config.Config, dev bool, rl *RateLimiter, cf *Clo
 	if cf != nil {
 		h = cloudflareOnlyMiddleware(cf)(h)
 	}
-	h = productionSecurityHeadersMiddleware(h)
+	h = productionSecurityHeadersMiddleware(cfg)(h)
 	h = productionCORSMiddleware(cfg)(h)
 	return h
 }
@@ -497,11 +507,11 @@ func setForwardedHeaders(pr *httputil.ProxyRequest, requireCloudflare bool, cf *
 // Static file serving
 // ============================================================================
 
-func serveStatic(staticDir, wsPath string) http.HandlerFunc {
+func serveStatic(staticDir, wsPath, apiPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// FIX: /api (without slash) previously fell through to static and
 		// returned index.html.
-		if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
+		if r.URL.Path == strings.TrimSuffix(apiPath, "/") || strings.HasPrefix(r.URL.Path, apiPath) {
 			http.NotFound(w, r)
 			return
 		}
@@ -650,18 +660,18 @@ func devCORSMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func productionSecurityHeadersMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Only for static assets served by this process; /api/ is handled by
-		// the backend.
-		if !strings.HasPrefix(r.URL.Path, "/api/") {
-			w.Header().Set("X-Content-Type-Options", "nosniff")
-			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
-			w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-		}
-		next.ServeHTTP(w, r)
-	})
+func productionSecurityHeadersMiddleware(cfg *config.Config) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !strings.HasPrefix(r.URL.Path, cfg.APIPath) {
+				w.Header().Set("X-Content-Type-Options", "nosniff")
+				w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+				w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+				w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // productionCORSMiddleware. CHANGED: allowed origins come from cfg

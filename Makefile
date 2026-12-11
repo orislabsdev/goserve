@@ -68,4 +68,4 @@ help:
 	@echo "  make help         -> Muestra esta ayuda"
 	@echo ""
 	@echo "🌐 Variables configurables:"
-	@echo "  PORT, HTTP_PORT, STATIC_DIR, BACKEND_URL, CERT_FILE, KEY_FILE, DOMAIN"™
+	@echo "  PORT, HTTP_PORT, STATIC_DIR, BACKEND_URL, CERT_FILE, KEY_FILE, DOMAIN"

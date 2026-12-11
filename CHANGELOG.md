@@ -1,41 +1,43 @@
 # Changelog
 
-Todas las mejoras notables en GoServe se documentan en este archivo.
+All notable improvements to GoServe are documented in this file.
 
-El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/),
-y este proyecto adherido al [Semantic Versioning](https://semver.org/lang/es/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Added
-- Archivo README.md con documentación completa
-- Archivo LICENSE (MIT)
-- Este archivo CHANGELOG
+- README.md file with complete documentation
+- LICENSE file (MIT)
+- This CHANGELOG file
 
 ### Changed
-- Refactorizar manejo de configuración para soporte JSON y variables de entorno
-- Mejorar rate limiting y gestión de IPs de Cloudflare
-- Actualizar module path de polarysfoundation a orislabsdev
-- Mejorar manejo de certificados TLS y dominio
-- Añadir headers de seguridad en middleware
-- Mejorar manejo de archivos estáticos con CORS dinámico
+- Refactor configuration handling to support JSON and environment variables
+- Improve rate limiting and Cloudflare IP management
+- Update module path from polarysfoundation to orislabsdev
+- Improve TLS certificate and domain handling
+- Add security headers in middleware
+- Improve static file handling with dynamic CORS
+- Add API-only mode (no static serving)
+- Add configurable API path via api_path / API_PATH
 
 ### Fixed
-- Eliminar código no utilizado y middleware innecesario
-- Corregir manejo de claves de seguridad
+- Remove unused code and unnecessary middleware
+- Fix security key handling
 
 ## [0.1.0] - 2026-07-21
 
 ### Added
-- Servidor HTTP/HTTPS con proxy inverso
-- Servidor de archivos estáticos para SPAs
-- Proxy WebSocket
-- Rate limiting por IP
-- Filtro de IPs de Cloudflare
-- TLS automático con Let's Encrypt (autocert)
-- Soporte para certificados TLS manuales
-- Compresión gzip
-- Headers de seguridad
-- CORS configurable para desarrollo y producción
-- Configuración vía JSON o variables de entorno
-- Makefile para build y ejecución
+- HTTP/HTTPS server with reverse proxy
+- Static file server for SPAs
+- WebSocket proxy
+- Rate limiting by IP
+- Cloudflare IP filtering
+- Automatic TLS with Let's Encrypt (autocert)
+- Support for manual TLS certificates
+- gzip compression
+- Security headers
+- Configurable CORS for development and production
+- Configuration via JSON or environment variables
+- Makefile for build and execution

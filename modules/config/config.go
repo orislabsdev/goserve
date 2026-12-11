@@ -21,6 +21,7 @@ type Config struct {
 	AdminEmail  string `json:"admin_email"`
 
 	BackendURL string `json:"backend_url"`
+	APIPath    string `json:"api_path"`
 
 	// WSPath ruta del WebSocket en el backend (ej. "/ws"). Vacío = sin proxy WS.
 	// Solo se activa si el path contiene "ws" (ej. /ws, /api/ws, /websocket).
@@ -36,6 +37,7 @@ type Config struct {
 
 	StaticDir string `json:"static_dir"`
 	DevMode   bool   `json:"dev_mode"`
+	APIOnly   bool   `json:"api_only"`
 }
 
 func LoadConfig(path string) (*Config, error) {
@@ -68,6 +70,7 @@ func LoadFromEnv(path string) (*Config, error) {
 		TLSKeyFile:        getEnv("TLS_KEY_FILE", ""),
 		AdminEmail:        getEnv("ADMIN_EMAIL", ""),
 		BackendURL:        getEnv("BACKEND_URL", "http://127.0.0.1:4000"),
+		APIPath:           getEnv("API_PATH", "/api/"),
 		WSPath:            getEnv("WS_PATH", ""),
 		RateLimitEnabled:  getEnvBool("RATE_LIMIT_ENABLED", true),
 		RateLimit:         getEnvInt("RATE_LIMIT", 50),
@@ -75,6 +78,7 @@ func LoadFromEnv(path string) (*Config, error) {
 		RequireCloudflare: getEnvBool("REQUIRE_CLOUDFLARE", false),
 		StaticDir:         getEnv("STATIC_DIR", "./dist/spa"),
 		DevMode:           getEnvBool("DEV_MODE", true),
+		APIOnly:           getEnvBool("API_ONLY", false),
 	}
 
 	applyDefaults(cfg)
